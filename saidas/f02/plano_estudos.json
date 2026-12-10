@@ -1,0 +1,183 @@
+{
+  "cabecalho": {
+    "versao_contrato": "1.0",
+    "modulo": "tutor_estudos",
+    "gerado_em": "2026-12-10T16:03:40.916993-03:00",
+    "id_formando": "f02"
+  },
+  "horas_semanais": 10.0,
+  "data_inicio": "2026-12-10",
+  "data_prevista_conclusao": "2026-12-27",
+  "topicos": [
+    {
+      "ordem": 1,
+      "habilidade": "SQL",
+      "titulo": "Introdução a SQL Intermediário",
+      "objetivos": [
+        "Compreender e aplicar conceitos avançados de SQL",
+        "Executar consultas complexas como JOIN, subconsultas e agregações"
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 3.0,
+      "atividades": [
+        "Aula teórica e prática com exemplos no Professor",
+        "Exercícios práticos corrigidos pelo Avaliador"
+      ],
+      "projeto_pratico": "",
+      "situacao": "pendente"
+    },
+    {
+      "ordem": 2,
+      "habilidade": "SQL",
+      "titulo": "Consultas avançadas (JOIN, subconsultas, agregações)",
+      "objetivos": [
+        "Dominar operações de JOIN, subconsultas e agregações em SQL",
+        "Construir consultas complexas para resolução de problemas"
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 2.0,
+      "atividades": [
+        "Aula teórica e prática com exemplos no Professor",
+        "Exercícios práticos corrigidos pelo Avaliador"
+      ],
+      "projeto_pratico": "",
+      "situacao": "pendente"
+    },
+    {
+      "ordem": 3,
+      "habilidade": "SQL",
+      "titulo": "Prática com consultas e exercícios",
+      "objetivos": [
+        "Aprimorar a prática de SQL para resolver problemas complexos",
+        "Corrigir e avaliar exercícios práticos"
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 2.0,
+      "atividades": [
+        "Exercícios práticos corrigidos pelo Avaliador",
+        "Feedback detalhado sobre desempenho"
+      ],
+      "projeto_pratico": "",
+      "situacao": "pendente"
+    },
+    {
+      "ordem": 4,
+      "habilidade": "Testes automatizados",
+      "titulo": "Introdução a testes automatizados com Django",
+      "objetivos": [
+        "Entender a importância e a prática de testes automatizados",
+        "Criar e executar testes unitários e de integração com Django"
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 2.0,
+      "atividades": [
+        "Aula teórica e prática com exemplos no Professor",
+        "Exercícios práticos corrigidos pelo Avaliador"
+      ],
+      "projeto_pratico": "",
+      "situacao": "pendente"
+    },
+    {
+      "ordem": 5,
+      "habilidade": "Testes automatizados",
+      "titulo": "Criação e execução de testes unitários e de integração",
+      "objetivos": [
+        "Criar e executar testes unitários e de integração eficientes",
+        "Revisar e corrigir testes para cobertura completa"
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 2.0,
+      "atividades": [
+        "Exercícios práticos corrigidos pelo Avaliador",
+        "Feedback detalhado sobre desempenho"
+      ],
+      "projeto_pratico": "",
+      "situacao": "pendente"
+    },
+    {
+      "ordem": 6,
+      "habilidade": "Django",
+      "titulo": "Avançando com Django (views, templates, URLS)",
+      "objetivos": [
+        "Aprofundar o entendimento de como usar Django para desenvolver aplicações",
+        "Implementar funcionalidades complexas em uma aplicação Django"
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 3.0,
+      "atividades": [
+        "Aula teórica e prática com exemplos no Professor",
+        "Exercícios práticos corrigidos pelo Avaliador"
+      ],
+      "projeto_pratico": "",
+      "situacao": "pendente"
+    },
+    {
+      "ordem": 7,
+      "habilidade": "Django",
+      "titulo": "Configuração de testes em projetos Django",
+      "objetivos": [
+        "Configurar e executar testes em projetos Django",
+        "Garantir a integridade da aplicação através de testes automatizados"
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 2.0,
+      "atividades": [
+        "Aula teórica e prática com exemplos no Professor",
+        "Exercícios práticos corrigidos pelo Avaliador"
+      ],
+      "projeto_pratico": "",
+      "situacao": "pendente"
+    },
+    {
+      "ordem": 8,
+      "habilidade": "Django",
+      "titulo": "Prática com projetos e exercícios",
+      "objetivos": [
+        "Aplicar conhecimentos em projetos práticos",
+        "Revisar e corrigir exercícios e projetos"
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 3.0,
+      "atividades": [
+        "Exercícios práticos corrigidos pelo Avaliador",
+        "Feedback detalhado sobre desempenho"
+      ],
+      "projeto_pratico": "",
+      "situacao": "pendente"
+    },
+    {
+      "ordem": 9,
+      "habilidade": "AWS",
+      "titulo": "Introdução a AWS",
+      "objetivos": [
+        "Compreender a estrutura básica do serviço AWS",
+        "Conceitos fundamentais para uso eficiente de serviços na nuvem"
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 2.0,
+      "atividades": [
+        "Aula teórica e prática com exemplos no Professor",
+        "Exercícios práticos corrigidos pelo Avaliador"
+      ],
+      "projeto_pratico": "",
+      "situacao": "pendente"
+    },
+    {
+      "ordem": 10,
+      "habilidade": "AWS",
+      "titulo": "Configuração e execução de um pequeno projeto em AWS",
+      "objetivos": [
+        "Construir um projeto simples usando serviços AWS",
+        "Garantir a segurança e o desempenho do projeto"
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 2.0,
+      "atividades": [
+        "Aula teórica e prática com exemplos no Professor",
+        "Exercícios práticos corrigidos pelo Avaliador"
+      ],
+      "projeto_pratico": "",
+      "situacao": "pendente"
+    }
+  ]
+}

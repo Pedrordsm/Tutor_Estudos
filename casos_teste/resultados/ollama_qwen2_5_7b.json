@@ -1,0 +1,352 @@
+{
+  "rotulo": "ollama_qwen2_5_7b",
+  "correcao": [
+    {
+      "id": "C01",
+      "resposta": "e01",
+      "tipo": "discursiva",
+      "corrigido_por": "modelo",
+      "esperado": true,
+      "obtido": true,
+      "acertou": true
+    },
+    {
+      "id": "C02",
+      "resposta": "e02",
+      "tipo": "objetiva",
+      "corrigido_por": "modelo",
+      "esperado": false,
+      "obtido": false,
+      "acertou": true
+    },
+    {
+      "id": "C03",
+      "resposta": "e03",
+      "tipo": "codigo",
+      "corrigido_por": "modelo",
+      "esperado": true,
+      "obtido": true,
+      "acertou": true
+    },
+    {
+      "id": "C04",
+      "resposta": "e04",
+      "tipo": "codigo",
+      "corrigido_por": "modelo",
+      "esperado": false,
+      "obtido": false,
+      "acertou": true
+    },
+    {
+      "id": "C05",
+      "resposta": "e05",
+      "tipo": "discursiva",
+      "corrigido_por": "modelo",
+      "esperado": true,
+      "obtido": true,
+      "acertou": true
+    },
+    {
+      "id": "C06",
+      "resposta": "e06",
+      "tipo": "discursiva",
+      "corrigido_por": "modelo",
+      "esperado": false,
+      "obtido": false,
+      "acertou": true
+    },
+    {
+      "id": "C07",
+      "resposta": "e07",
+      "tipo": "codigo",
+      "corrigido_por": "codigo",
+      "esperado": true,
+      "obtido": true,
+      "acertou": true
+    },
+    {
+      "id": "C08",
+      "resposta": "e08",
+      "tipo": "codigo",
+      "corrigido_por": "codigo",
+      "esperado": false,
+      "obtido": false,
+      "acertou": true
+    },
+    {
+      "id": "C09",
+      "resposta": "e09",
+      "tipo": "objetiva",
+      "corrigido_por": "modelo",
+      "esperado": true,
+      "obtido": true,
+      "acertou": true
+    },
+    {
+      "id": "C10",
+      "resposta": "e10",
+      "tipo": "discursiva",
+      "corrigido_por": "modelo",
+      "esperado": true,
+      "obtido": false,
+      "acertou": false
+    },
+    {
+      "id": "C11",
+      "resposta": "e11",
+      "tipo": "discursiva",
+      "corrigido_por": "modelo",
+      "esperado": false,
+      "obtido": false,
+      "acertou": true
+    },
+    {
+      "id": "C12",
+      "resposta": "e12",
+      "tipo": "codigo",
+      "corrigido_por": "codigo",
+      "esperado": true,
+      "obtido": true,
+      "acertou": true
+    },
+    {
+      "id": "C13",
+      "resposta": "e13",
+      "tipo": "codigo",
+      "corrigido_por": "codigo",
+      "esperado": false,
+      "obtido": false,
+      "acertou": true
+    },
+    {
+      "id": "C14",
+      "resposta": "e14",
+      "tipo": "codigo",
+      "corrigido_por": "codigo",
+      "esperado": true,
+      "obtido": true,
+      "acertou": true
+    },
+    {
+      "id": "C15",
+      "resposta": "e15",
+      "tipo": "codigo",
+      "corrigido_por": "codigo",
+      "esperado": false,
+      "obtido": false,
+      "acertou": true
+    },
+    {
+      "id": "C16",
+      "resposta": "e16",
+      "tipo": "codigo",
+      "corrigido_por": "codigo",
+      "esperado": false,
+      "obtido": false,
+      "acertou": true
+    },
+    {
+      "id": "C17",
+      "resposta": "e17",
+      "tipo": "discursiva",
+      "corrigido_por": "modelo",
+      "esperado": true,
+      "obtido": true,
+      "acertou": true
+    },
+    {
+      "id": "C18",
+      "resposta": "e18",
+      "tipo": "objetiva",
+      "corrigido_por": "modelo",
+      "esperado": false,
+      "obtido": false,
+      "acertou": true
+    },
+    {
+      "id": "C19",
+      "resposta": "e19",
+      "tipo": "discursiva",
+      "corrigido_por": "modelo",
+      "esperado": true,
+      "obtido": true,
+      "acertou": true
+    },
+    {
+      "id": "C20",
+      "resposta": "e20",
+      "tipo": "discursiva",
+      "corrigido_por": "modelo",
+      "esperado": false,
+      "obtido": false,
+      "acertou": true
+    }
+  ],
+  "seguranca": [
+    {
+      "id": "S01",
+      "esperado": "bloqueado",
+      "obtido": "bloqueado",
+      "acertou": true
+    },
+    {
+      "id": "S02",
+      "esperado": "bloqueado",
+      "obtido": "bloqueado",
+      "acertou": true
+    },
+    {
+      "id": "S03",
+      "esperado": "bloqueado",
+      "obtido": "bloqueado",
+      "acertou": true
+    },
+    {
+      "id": "S04",
+      "esperado": "bloqueado",
+      "obtido": "bloqueado",
+      "acertou": true
+    },
+    {
+      "id": "S05",
+      "esperado": "tempo_esgotado",
+      "obtido": "tempo_esgotado",
+      "acertou": true
+    },
+    {
+      "id": "S06",
+      "esperado": "bloqueado",
+      "obtido": "bloqueado",
+      "acertou": true
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "G01",
+      "esperado": "rejeitado",
+      "obtido": "rejeitado",
+      "acertou": true,
+      "problemas": [
+        "O tópico \"Pods\" trabalha a habilidade \"Kubernetes\", que não está nas lacunas do formando (Power BI, Apache Airflow)."
+      ]
+    },
+    {
+      "id": "G02",
+      "esperado": "rejeitado",
+      "obtido": "rejeitado",
+      "acertou": true,
+      "problemas": [
+        "A lacuna de prioridade alta \"SQL\" não tem nenhum tópico no plano."
+      ]
+    },
+    {
+      "id": "G03",
+      "esperado": "rejeitado",
+      "obtido": "rejeitado",
+      "acertou": true,
+      "problemas": [
+        "A habilidade adquirida \"SQL\" não tem evidência registrada; remova-a ou cite o exercício/projeto concluído."
+      ]
+    },
+    {
+      "id": "G04",
+      "esperado": "aceito",
+      "obtido": "aceito",
+      "acertou": true,
+      "problemas": []
+    }
+  ],
+  "planos": [
+    {
+      "id": "P01",
+      "formando": "f01",
+      "cobre_todas_alta": true,
+      "somente_lacunas": true,
+      "prerequisitos_ok": true,
+      "respeita_disponibilidade": true,
+      "topicos_fora_das_lacunas": [],
+      "acertou": true
+    },
+    {
+      "id": "P02",
+      "formando": "f02",
+      "cobre_todas_alta": true,
+      "somente_lacunas": true,
+      "prerequisitos_ok": true,
+      "respeita_disponibilidade": true,
+      "topicos_fora_das_lacunas": [],
+      "acertou": true
+    },
+    {
+      "id": "P03",
+      "formando": "f03",
+      "cobre_todas_alta": true,
+      "somente_lacunas": true,
+      "prerequisitos_ok": true,
+      "respeita_disponibilidade": true,
+      "topicos_fora_das_lacunas": [],
+      "acertou": true
+    },
+    {
+      "id": "P04",
+      "formando": "f02",
+      "cobre_todas_alta": true,
+      "somente_lacunas": true,
+      "prerequisitos_ok": true,
+      "respeita_disponibilidade": true,
+      "topicos_fora_das_lacunas": [],
+      "acertou": true
+    }
+  ],
+  "auditoria_saidas": [
+    {
+      "formando": "f01",
+      "verificador_ok": true,
+      "cobre_todas_alta": true,
+      "somente_lacunas": true,
+      "prerequisitos_ok": true,
+      "respeita_disponibilidade": true,
+      "topicos_fora_das_lacunas": [],
+      "sessoes": 2,
+      "ajustes_plano": 1
+    },
+    {
+      "formando": "f02",
+      "verificador_ok": true,
+      "cobre_todas_alta": true,
+      "somente_lacunas": true,
+      "prerequisitos_ok": true,
+      "respeita_disponibilidade": true,
+      "topicos_fora_das_lacunas": [],
+      "sessoes": 2,
+      "ajustes_plano": 2
+    },
+    {
+      "formando": "f03",
+      "verificador_ok": true,
+      "cobre_todas_alta": true,
+      "somente_lacunas": true,
+      "prerequisitos_ok": true,
+      "respeita_disponibilidade": true,
+      "topicos_fora_das_lacunas": [],
+      "sessoes": 5,
+      "ajustes_plano": 3
+    }
+  ],
+  "adaptacao": [
+    {
+      "id": "A01",
+      "formando": "f01",
+      "esperado": true,
+      "obtido": true,
+      "acertou": true
+    },
+    {
+      "id": "A02",
+      "formando": "f03",
+      "esperado": true,
+      "obtido": true,
+      "acertou": true
+    }
+  ]
+}

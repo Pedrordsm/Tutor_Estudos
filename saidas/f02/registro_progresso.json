@@ -1,0 +1,44 @@
+{
+  "cabecalho": {
+    "versao_contrato": "1.0",
+    "modulo": "tutor_estudos",
+    "gerado_em": "2026-12-10T16:05:50.256721-03:00",
+    "id_formando": "f02"
+  },
+  "sessoes": [
+    {
+      "data": "2026-12-10T16:05:50.256608-03:00",
+      "topico": "LEFT JOIN, Agregação e HAVING",
+      "resumo_explicacao": "Aula teórica e prática sobre LEFT JOIN, agregação e HAVING. Exercícios práticos corrigidos.",
+      "exercicios": [],
+      "desempenho": 0.0
+    },
+    {
+      "data": "2026-12-10T16:05:50.256608-03:00",
+      "topico": "Testes Automatizados com pytest",
+      "resumo_explicacao": "Aula teórica e prática sobre introdução a pytest, cobertura de testes e exercícios práticos corrigidos.",
+      "exercicios": [
+        {
+          "enunciado": "Escreva um teste para def soma(a, b): return a + b cobrindo um número negativo.",
+          "tipo": "codigo",
+          "resposta_formando": "def test_soma():\n    assert soma(2, 3) == 5\n    assert soma(-1, 1) == 0.",
+          "correto": false,
+          "feedback": "Sua resposta está quase correta. Você precisa separar os testes em funções diferentes para melhorar a legibilidade e a manutenção. Aqui está a versão correta:\n\n```python\n\ndef test_soma_positivo():\n    assert soma(2, 3) == 5\n\ndef test_soma_negativo():\n    assert soma(-1, 1) == 0\n```"
+        },
+        {
+          "enunciado": "Para que serve o comando `python manage.py makemigrations`?",
+          "tipo": "discursiva",
+          "resposta_formando": "Para aplicar as mudanças diretamente no banco de dados.",
+          "correto": false,
+          "feedback": "Sua resposta está incorreta. O comando `python manage.py makemigrations` gera um arquivo de migração que registra as alterações na estrutura do banco de dados, preparando-as para serem aplicadas com `python manage.py migrate`."
+        }
+      ],
+      "desempenho": 0.0
+    }
+  ],
+  "habilidades_adquiridas": [],
+  "ajustes_plano": [
+    "Ajuste no plano de estudos: os tópicos de SQL Intermediário e Django Intermediário foram removidos, pois não foram necessários nesta sessão.",
+    "Inclusão de um projeto prático: Sistema de Cadastro de Usuários, com validações básicas e testes automatizados."
+  ]
+}

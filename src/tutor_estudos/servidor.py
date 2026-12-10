@@ -8,7 +8,7 @@ from .servico import ErroFidelidade, ServicoTutor, SessaoInexistente
 
 
 def criar_agent_os(servico: ServicoTutor, telemetria: bool = False) -> AgentOS:
-    base = FastAPI(title="Módulo 4: Tutor de estudos", version="0.2.0")
+    base = FastAPI(title="Módulo 4: Tutor de estudos", version="0.1.0")
 
     @base.post("/contrato/iniciar", response_model=SessaoIniciada, tags=["Contrato"])
     def iniciar(entrada: EntradaContrato) -> SessaoIniciada:
@@ -34,6 +34,7 @@ def criar_agent_os(servico: ServicoTutor, telemetria: bool = False) -> AgentOS:
     return AgentOS(
         id="tutor-estudos",
         name="Módulo 4: Tutor de estudos",
+        db=servico.time.db,
         teams=[servico.time],
         agents=[servico.planejador, servico.professor, servico.avaliador],
         base_app=base,

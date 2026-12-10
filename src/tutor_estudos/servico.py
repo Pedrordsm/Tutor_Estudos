@@ -57,6 +57,15 @@ def _contexto(lacunas: Lacunas, curriculo: Curriculo) -> str:
     ])
 
 
+def _resolver_modelo(modelo: Union[Model, str]) -> Union[Model, str]:
+    """Para modelos locais Ollama, amplia `num_ctx` para não truncar conversas de múltiplas sessões."""
+    if isinstance(modelo, str) and modelo.startswith("ollama:"):
+        from agno.models.ollama import Ollama
+
+        return Ollama(id=modelo.split(":", 1)[1], options={"num_ctx": 8192})
+    return modelo
+
+
 class ServicoTutor:
     def __init__(
         self,
@@ -65,13 +74,16 @@ class ServicoTutor:
         telemetria: bool = False,
         tentativas_fidelidade: int = 2,
         timeout_sandbox: int = 5,
+        usuario_agentos: Optional[str] = None,
     ):
         self.tentativas_fidelidade = tentativas_fidelidade
         self.timeout_sandbox = timeout_sandbox
+        self.usuario_agentos = usuario_agentos
+        modelo_resolvido = _resolver_modelo(modelo)
 
         # retries + exponential_backoff tratam HTTP 429 e falhas transitórias do provedor
         comum = dict(
-            model=modelo,
+            model=modelo_resolvido,
             telemetry=telemetria,
             retries=3,
             delay_between_retries=5,
@@ -152,7 +164,7 @@ class ServicoTutor:
             name="Extrator do plano de estudos",
             instructions=[
                 "Leia as lacunas, o currículo e a conversa da tutoria e extraia o RascunhoPlano estruturado.",
-                "Crie tópicos APENAS para habilidades que aparecem no JSON de `lacunas` (nunca invente outras habilidades).",
+                "No campo `habilidade` de CADA tópico, copie o NOME EXATO de uma habilidade listada no JSON de `lacunas` (ex.: 'Power BI', 'Apache Airflow', 'SQL', 'Django', 'Git'), SEM adicionar prefixos como 'Introdução a' ou 'Projeto prático de'; coloque a descrição do assunto no campo `titulo`.",
                 "Garanta que TODA lacuna com `prioridade == 'alta'` tenha pelo menos um tópico.",
                 "Informe em `horas_semanais` a disponibilidade semanal do formando (ex.: 6.0), e NUNCA a soma das horas dos tópicos.",
                 "Informe em `horas_estimadas` de CADA tópico um número positivo maior que zero (ex.: 4.0, 6.0 ou 8.0; nunca 0).",
@@ -228,12 +240,13 @@ class ServicoTutor:
             "para confirmar o nível atual dele.",
             session_id=id_sessao,
             session_state=estado,
+            user_id=self.usuario_agentos,
         )
         return id_sessao, str(saida.content)
 
     def conversar(self, id_sessao: str, mensagem: str) -> str:
         self._estado(id_sessao)
-        saida = self.time.run(mensagem, session_id=id_sessao)
+        saida = self.time.run(mensagem, session_id=id_sessao, user_id=self.usuario_agentos)
         return str(saida.content)
 
     def _estado(self, id_sessao: str) -> dict:
@@ -256,19 +269,31 @@ class ServicoTutor:
             if m.role in ("user", "assistant") and m.content
         ]
         prompt = _contexto(lacunas, curriculo) + "\n\nConversa (JSON):\n" + json.dumps(conversa, ensure_ascii=False)
+        habilidades_validas = ", ".join(f'"{l.habilidade}"' for l in lacunas.itens)
+        prompt_plano = (
+            prompt
+            + f"\n\nREGRA OBRIGATÓRIA: no campo `habilidade` de cada tópico, use EXATAMENTE um destes valores: {habilidades_validas} (nunca escreva o nome do tópico no campo `habilidade`)."
+        )
 
         rascunho_plano = self._gerar_verificado(
             self.extrator_plano,
             RascunhoPlano,
-            prompt,
+            prompt_plano,
             lambda r: verificar_plano(r, lacunas),
         )
         plano = montar_plano(rascunho_plano, lacunas, id_formando)
 
+        prompt_progresso = (
+            prompt
+            + "\n\nREGRA OBRIGATÓRIA: registre TODAS as sessões de aula e exercícios efetivamente realizados na conversa em `sessoes` "
+            "(com `topico`, `resumo_explicacao` e lista de `exercicios` contendo `enunciado`, `tipo`, `resposta_formando`, `correto` e `feedback`), "
+            "registre em `ajustes_plano` qualquer revisão ou adaptação feita no plano, e só inclua itens em `habilidades_adquiridas` quando houver evidência concreta."
+        )
+
         rascunho_progresso = self._gerar_verificado(
             self.extrator_progresso,
             RascunhoProgresso,
-            prompt,
+            prompt_progresso,
             verificar_progresso,
         )
         progresso = montar_progresso(rascunho_progresso, id_formando)
@@ -279,10 +304,12 @@ class ServicoTutor:
 
     def planejar(self, lacunas: Lacunas, curriculo: Curriculo, horas_semanais: float) -> PlanoEstudos:
         """Gera o plano direto das entradas e da disponibilidade (usado nos casos de teste de plano)."""
+        habilidades_validas = ", ".join(f'"{l.habilidade}"' for l in lacunas.itens)
         prompt = (
             _contexto(lacunas, curriculo)
             + f"\n\nO formando informou disponibilidade de {horas_semanais:g} horas por semana. "
-            "Monte o plano de estudos completo para as lacunas."
+            "Monte o plano de estudos completo para as lacunas.\n"
+            f"REGRA OBRIGATÓRIA: no campo `habilidade` de cada tópico, use EXATAMENTE um destes valores: {habilidades_validas}."
         )
         rascunho = self._gerar_verificado(
             self.extrator_plano, RascunhoPlano, prompt, lambda r: verificar_plano(r, lacunas)

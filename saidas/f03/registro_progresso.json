@@ -1,0 +1,74 @@
+{
+  "cabecalho": {
+    "versao_contrato": "1.0",
+    "modulo": "tutor_estudos",
+    "gerado_em": "2026-12-10T16:19:27.604367-03:00",
+    "id_formando": "f03"
+  },
+  "sessoes": [
+    {
+      "data": "2026-12-10T16:19:27.604207-03:00",
+      "topico": "Aula Teórica de Git - Parte 1",
+      "resumo_explicacao": "Aula sobre o que é Git, comandos básicos e operações com branches.",
+      "exercicios": [],
+      "desempenho": 0.0
+    },
+    {
+      "data": "2026-12-10T16:19:27.604207-03:00",
+      "topico": "Exercício de Git - Parte 1",
+      "resumo_explicacao": "Prática de comandos básicos de Git, incluindo criação de repositórios, commits e pushs.",
+      "exercicios": [
+        {
+          "enunciado": "Crie um repositório local, clone para outro diretório, adicione um arquivo `README.md`, faça um commit e um push para um repositório remoto.",
+          "tipo": "codigo",
+          "resposta_formando": "Código Git para criar repositório, clonar, adicionar arquivo, commit e push não executado.",
+          "correto": false,
+          "feedback": "Não foi possível corrigir o código Git fornecido. Aconselhado a praticar mais em um ambiente local."
+        },
+        {
+          "enunciado": "Crie uma nova branch e switch para essa branch.",
+          "tipo": "codigo",
+          "resposta_formando": "Código Git para criar e switchar para uma nova branch não executado.",
+          "correto": false,
+          "feedback": "Não foi possível corrigir o código Git fornecido. Aconselhado a praticar mais em um ambiente local."
+        }
+      ],
+      "desempenho": 0.0
+    },
+    {
+      "data": "2026-12-10T16:19:27.604207-03:00",
+      "topico": "Revisão de branches",
+      "resumo_explicacao": "Correção do exercício de branches com `git switch -c novo` em vez de `git branch novo`.",
+      "exercicios": [],
+      "desempenho": 0.0
+    },
+    {
+      "data": "2026-12-10T16:19:27.604207-03:00",
+      "topico": "Aula Teórica de Kubernetes - Parte 1",
+      "resumo_explicacao": "Introdução ao conceito de Kubernetes e conceitos básicos como Nodes, Pods, Replication Controllers, Services.",
+      "exercicios": [],
+      "desempenho": 0.0
+    },
+    {
+      "data": "2026-12-10T16:19:27.604207-03:00",
+      "topico": "Exercício de Kubernetes",
+      "resumo_explicacao": "Exercício discursivo sobre o que é um Pod no Kubernetes.",
+      "exercicios": [
+        {
+          "enunciado": "O que é um Pod no Kubernetes?",
+          "tipo": "discursiva",
+          "resposta_formando": "É a menor unidade implantável do Kubernetes, que agrupa um ou mais contêineres que compartilham rede e armazenamento.",
+          "correto": true,
+          "feedback": "Resposta correta. Pod é a menor unidade implantável do Kubernetes."
+        }
+      ],
+      "desempenho": 1.0
+    }
+  ],
+  "habilidades_adquiridas": [],
+  "ajustes_plano": [
+    "Incluí uma revisão extra sobre branches no Git.",
+    "Incluí uma aula introdutória de Kubernetes.",
+    "Corrigi o enunciado do exercício discursivo sobre o que é um Pod no Kubernetes."
+  ]
+}

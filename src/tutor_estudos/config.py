@@ -18,6 +18,7 @@ class Configuracao:
     porta: int
     telemetria: bool
     timeout_sandbox: int
+    usuario_agentos: str | None = None
 
 
 def carregar_configuracao() -> Configuracao:
@@ -44,4 +45,5 @@ def carregar_configuracao() -> Configuracao:
         porta=int(os.getenv("PORTA", "7777")),
         telemetria=telemetria,
         timeout_sandbox=int(os.getenv("TIMEOUT_SANDBOX", "5")),
+        usuario_agentos=os.getenv("USUARIO_AGENTOS", "").strip() or None,
     )

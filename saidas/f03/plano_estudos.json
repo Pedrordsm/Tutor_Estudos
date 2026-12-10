@@ -1,0 +1,83 @@
+{
+  "cabecalho": {
+    "versao_contrato": "1.0",
+    "modulo": "tutor_estudos",
+    "gerado_em": "2026-12-10T16:18:20.101955-03:00",
+    "id_formando": "f03"
+  },
+  "horas_semanais": 6.0,
+  "data_inicio": "2026-12-10",
+  "data_prevista_conclusao": "2026-12-24",
+  "topicos": [
+    {
+      "ordem": 1,
+      "habilidade": "Git",
+      "titulo": "Introdução ao Git e operações básicas",
+      "objetivos": [
+        "Entender o que é um sistema de controle de versão.",
+        "Aplicar comandos básicos como `git clone`, `git pull`, `git push`, `git commit`, etc.",
+        "Criar repositórios e trabalhar com branches."
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 4.0,
+      "atividades": [
+        "Aula teórica sobre Git.",
+        "Aula prática com comandos básicos no terminal.",
+        "Exercícios práticos com comandos básicos."
+      ],
+      "projeto_pratico": "Criação de um repositório Git com um projeto minimalista que demonstre a criação, commit e push de arquivos.",
+      "situacao": "em_andamento"
+    },
+    {
+      "ordem": 2,
+      "habilidade": "Git",
+      "titulo": "Revisão de branches",
+      "objetivos": [
+        "Correção de erros em comandos de branches."
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 2.0,
+      "atividades": [
+        "Revisão teórica sobre branches.",
+        "Exercícios práticos de branches."
+      ],
+      "projeto_pratico": null,
+      "situacao": "pendente"
+    },
+    {
+      "ordem": 3,
+      "habilidade": "Kubernetes",
+      "titulo": "Introdução ao Kubernetes e conceitos básicos",
+      "objetivos": [
+        "Entender o que é Kubernetes.",
+        "Conhecer os conceitos básicos: Nodes, Pods, Replication Controllers, Services.",
+        "Compreender a arquitetura básica de Kubernetes."
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 4.0,
+      "atividades": [
+        "Aula teórica sobre Kubernetes.",
+        "Exercícios práticos de conceitos básicos."
+      ],
+      "projeto_pratico": null,
+      "situacao": "pendente"
+    },
+    {
+      "ordem": 4,
+      "habilidade": "Kubernetes",
+      "titulo": "Definindo e executando um Pod",
+      "objetivos": [
+        "Entender o que é um Pod no Kubernetes.",
+        "Criar e executar um Pod com um ou mais contêineres."
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 2.0,
+      "atividades": [
+        "Aula teórica sobre Pods.",
+        "Exercícios práticos de criação e execução de Pods."
+      ],
+      "projeto_pratico": null,
+      "situacao": "pendente"
+    }
+  ]
+}

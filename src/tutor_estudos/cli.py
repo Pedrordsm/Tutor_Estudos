@@ -40,7 +40,9 @@ def criar_servico() -> tuple[ServicoTutor, object]:
             cfg.modelo_llm,
             db,
             telemetria=cfg.telemetria,
+            tentativas_fidelidade=3,
             timeout_sandbox=cfg.timeout_sandbox,
+            usuario_agentos=cfg.usuario_agentos,
         ),
         cfg,
     )
@@ -128,7 +130,7 @@ def cmd_servir(args) -> int:
 
     servico, cfg = criar_servico()
     agent_os = criar_agent_os(servico, telemetria=cfg.telemetria)
-    agent_os.serve(app=agent_os.get_app(), port=args.porta or cfg.porta)
+    agent_os.serve(app=agent_os.get_app(), port=args.porta or cfg.porta, access_log=True)
     return 0
 
 

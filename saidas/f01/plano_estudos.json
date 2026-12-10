@@ -2,45 +2,100 @@
   "cabecalho": {
     "versao_contrato": "1.0",
     "modulo": "tutor_estudos",
-    "gerado_em": "2026-11-25T14:59:16.731004-03:00",
+    "gerado_em": "2026-12-10T15:39:16.955814-03:00",
     "id_formando": "f01"
   },
-  "horas_semanais": 37.0,
-  "data_inicio": "2026-11-25",
-  "data_prevista_conclusao": "2026-12-02",
+  "horas_semanais": 6.0,
+  "data_inicio": "2026-12-10",
+  "data_prevista_conclusao": "2026-12-26",
   "topicos": [
     {
       "ordem": 1,
-      "habilidade": "SQL",
-      "titulo": "Conceitos de SQL",
-      "objetivos": [],
+      "habilidade": "Power BI",
+      "titulo": "Aprofundamento teórico em Power BI",
+      "objetivos": [
+        "Entender conceitos básicos e intermediários de Power BI"
+      ],
       "prerequisitos": [],
-      "horas_estimadas": 10.0,
+      "horas_estimadas": 2.0,
       "atividades": [],
-      "projeto_pratico": null,
-      "situacao": "pendente"
+      "projeto_pratico": "",
+      "situacao": "em_andamento"
     },
     {
       "ordem": 2,
       "habilidade": "Power BI",
-      "titulo": "Introdução ao Power BI",
-      "objetivos": [],
-      "prerequisitos": [],
-      "horas_estimadas": 12.0,
+      "titulo": "Prática com dados em Power BI",
+      "objetivos": [
+        "Aprender a importar e limpar dados em Power BI"
+      ],
+      "prerequisitos": [
+        "Aprofundamento teórico em Power BI"
+      ],
+      "horas_estimadas": 2.0,
       "atividades": [],
-      "projeto_pratico": null,
-      "situacao": "pendente"
+      "projeto_pratico": "",
+      "situacao": "em_andamento"
     },
     {
       "ordem": 3,
-      "habilidade": "Python",
-      "titulo": "Básico de Python",
-      "objetivos": [],
-      "prerequisitos": [],
-      "horas_estimadas": 15.0,
+      "habilidade": "Power BI",
+      "titulo": "Modelagem de relatórios interativos em Power BI",
+      "objetivos": [
+        "Modelar relatórios interativos usando Power BI"
+      ],
+      "prerequisitos": [
+        "Prática com dados em Power BI"
+      ],
+      "horas_estimadas": 2.0,
       "atividades": [],
-      "projeto_pratico": null,
-      "situacao": "pendente"
+      "projeto_pratico": "",
+      "situacao": "em_andamento"
+    },
+    {
+      "ordem": 4,
+      "habilidade": "Power BI",
+      "titulo": "Revisão de cardinalidade em Power BI",
+      "objetivos": [
+        "Revisar a cardinalidade entre Produto (dimensão) e Vendas (fato)"
+      ],
+      "prerequisitos": [
+        "Modelagem de relatórios interativos em Power BI"
+      ],
+      "horas_estimadas": 1.0,
+      "atividades": [],
+      "projeto_pratico": "",
+      "situacao": "em_andamento"
+    },
+    {
+      "ordem": 5,
+      "habilidade": "Apache Airflow",
+      "titulo": "Introdução à Apache Airflow",
+      "objetivos": [
+        "Entender o conceito de DAG no Apache Airflow",
+        "Compreender as tarefas e agendamento no Apache Airflow"
+      ],
+      "prerequisitos": [],
+      "horas_estimadas": 2.0,
+      "atividades": [],
+      "projeto_pratico": "",
+      "situacao": "em_andamento"
+    },
+    {
+      "ordem": 6,
+      "habilidade": "Power BI",
+      "titulo": "Criar um modelo dimensional básico em Power BI",
+      "objetivos": [
+        "Criar uma fact table e dimension tables em Power BI",
+        "Realizar joins entre fact e dimension tables"
+      ],
+      "prerequisitos": [
+        "Revisão de cardinalidade em Power BI"
+      ],
+      "horas_estimadas": 4.0,
+      "atividades": [],
+      "projeto_pratico": "Monitoramento de vendas de supermercado",
+      "situacao": "em_andamento"
     }
   ]
 }
