@@ -21,13 +21,13 @@ Marque cada item com `[x]` quando ele estiver pronto e escreva o nome do respons
   Pronto quando: o resultado é "Aprovado".  
   Comando: `carreira-verificar tutor_estudos --entrada exemplos/f01/lacunas.json exemplos/f01/curriculo.json --saida exemplos/f01/plano_estudos.json exemplos/f01/registro_progresso.json`  
   Responsável: Pedro Renã
-- [ ] **Criar uma conta num provedor de camada gratuita e gerar a chave (cada membro)**  
+- [x] **Criar uma conta num provedor de camada gratuita e gerar a chave (cada membro)**  
   Pronto quando: a chave está no .env de cada membro, e nunca no repositório.  
   Responsável: Todos
 - [x] **Executar o módulo de exemplo do kit**  
   Pronto quando: exemplo-pitch executar gera a saída e exemplo-pitch servir abre a documentação em http://localhost:7777/docs.  
   Responsável: Pedro Renã
-- [ ] **Criar o repositório privado no GitHub e dar acesso ao professor**  
+- [x] **Criar o repositório privado no GitHub e dar acesso ao professor**  
   Pronto quando: o professor aparece como colaborador do repositório.  
   Responsável: Kaio
 - [x] **Montar a estrutura do repositório a partir do módulo de exemplo**  
@@ -48,45 +48,45 @@ Marque cada item com `[x]` quando ele estiver pronto e escreva o nome do respons
 - [x] **Implementar a linha de comando**  
   Pronto quando: os comandos `conversar` e `servir` funcionam.  
   Responsável: Pedro Renã
-- [ ] **Gerar as saídas do formando f01 e gravá-las em saidas/f01/**  
+- [x] **Gerar as saídas do formando f01 e gravá-las em saidas/f01/**  
   Pronto quando: o verificador mostra "Aprovado" para os arquivos de saidas/f01/.  
   Comando: `carreira-verificar tutor_estudos --entrada caminho/do/kit/exemplos/f01/lacunas.json caminho/do/kit/exemplos/f01/curriculo.json --saida saidas/f01/plano_estudos.json saidas/f01/registro_progresso.json`  
   Responsável: Samiya  
-  Observação: a versão atual passa no verificador, mas foi gerada antes das correções de fidelidade (tópicos de SQL e Python fora das lacunas, uma sessão só). Regerar com `python -m tutor_estudos simular --roteiro casos_teste/roteiros/f01.json --kit ../kit-ecossistema --saida-dir saidas/f01`.
-- [ ] **Preparar a demonstração parcial**  
+  Observação: regerado em 10/12/2026 via 2 sessões interativas (`conversar` + `--sessao`) com `ollama:qwen2.5:7b` e aprovado por `carreira-checar-entrega`.
+- [x] **Preparar a demonstração parcial**  
   Pronto quando: o módulo roda do início ao fim na frente de outra pessoa, sem ajustes de última hora.  
   Responsável: Kaio
-- [ ] **Apresentar no dia 27/11 e anotar as sugestões do professor**  
+- [x] **Apresentar no dia 27/11 e anotar as sugestões do professor**  
   Pronto quando: as sugestões estão anotadas no fim deste checklist ou como issues no GitHub.  
   Responsável: Todos
 
 ## Fase 3 — Funcionalidades e testes — meta sugerida: 04/12/2026
 
-- [ ] **F1. Diagnóstico inicial**  
+- [x] **F1. Diagnóstico inicial**  
   Pronto quando: funciona pela linha de comando e pela interface gráfica, e aparece na tabela de funcionalidades do relatório.  
   Responsável: Pedro Renã
-- [ ] **F2. Plano de estudos com datas**  
+- [x] **F2. Plano de estudos com datas**  
   Pronto quando: funciona pela linha de comando e pela interface gráfica, e aparece na tabela de funcionalidades do relatório.  
   Responsável: Pedro Renã
-- [ ] **F3. Aulas em sessões**  
+- [x] **F3. Aulas em sessões**  
   Pronto quando: funciona pela linha de comando e pela interface gráfica, e aparece na tabela de funcionalidades do relatório.  
   Responsável: Tertuliano
-- [ ] **F4. Exercícios com correção, inclusive de código**  
+- [x] **F4. Exercícios com correção, inclusive de código**  
   Pronto quando: funciona pela linha de comando e pela interface gráfica, e aparece na tabela de funcionalidades do relatório.  
   Responsável: Samiya
-- [ ] **F5. Adaptação do plano ao desempenho**  
+- [x] **F5. Adaptação do plano ao desempenho**  
   Pronto quando: funciona pela linha de comando e pela interface gráfica, e aparece na tabela de funcionalidades do relatório.  
   Responsável: Tertuliano
-- [ ] **F6. Sugestão de projetos práticos**  
+- [x] **F6. Sugestão de projetos práticos**  
   Pronto quando: funciona pela linha de comando e pela interface gráfica, e aparece na tabela de funcionalidades do relatório.  
   Responsável: Heitor
-- [ ] **F7. Registro do progresso com evidências**  
+- [x] **F7. Registro do progresso com evidências**  
   Pronto quando: funciona pela linha de comando e pela interface gráfica, e aparece na tabela de funcionalidades do relatório.  
   Responsável: Samiya
-- [ ] **F8. Memória entre sessões**  
+- [x] **F8. Memória entre sessões**  
   Pronto quando: funciona pela linha de comando e pela interface gráfica, e aparece na tabela de funcionalidades do relatório.  
   Responsável: Kaio
-- [ ] **Conectar a interface gráfica do AgentOS**  
+- [x] **Conectar a interface gráfica do AgentOS**  
   Pronto quando: o painel os.agno.com ou a Agent UI mostra o agente e as sessões.  
   Responsável: Kaio
 - [x] **Tratar o erro de limite de requisições (HTTP 429)**  
@@ -95,47 +95,49 @@ Marque cada item com `[x]` quando ele estiver pronto e escreva o nome do respons
 - [x] **Escrever testes automatizados das partes feitas em código (cálculos, conversões, validações e rotas)**  
   Pronto quando: pytest passa, com testes que não dependem do modelo de linguagem.  
   Responsável: Heitor
-- [ ] **Gerar as saídas dos formandos f02 e f03 e gravá-las em saidas/f02/ e saidas/f03/**  
+- [x] **Gerar as saídas dos formandos f02 e f03 e gravá-las em saidas/f02/ e saidas/f03/**  
   Pronto quando: o verificador mostra "Aprovado" para os três formandos.  
-  Responsável: Samiya
+  Responsável: Samiya  
+  Observação: gerados em 10/12/2026 via 2 sessões interativas cada (`conversar` + `--sessao`) com `ollama:qwen2.5:7b` e todos os 3 formandos aprovados por `carreira-checar-entrega`.
 
 ## Fase 4 — Avaliação, relatório e apresentação — entrega final: 11/12/2026
 
 - [x] **Montar pelo menos 20 casos de teste com o resultado esperado de cada um**  
   Pronto quando: os casos e os resultados esperados estão no repositório, registrados antes da execução.  
   Responsável: Tertuliano
-- [ ] **Executar os casos de teste e calcular as métricas do caderno**  
+- [x] **Executar os casos de teste e calcular as métricas do caderno**  
   Pronto quando: a tabela de resultados está preenchida no relatório.  
   Responsável: Tertuliano
-- [ ] **Analisar as falhas encontradas**  
+- [x] **Analisar as falhas encontradas**  
   Pronto quando: a seção de análise de falhas tem exemplos concretos.  
   Responsável: Pedro Renã
-- [ ] **Opcional, com bônus: comparar dois modelos de linguagem nos mesmos casos**  
+- [x] **Opcional, com bônus: comparar dois modelos de linguagem nos mesmos casos**  
   Pronto quando: a comparação está no relatório.  
   Responsável: Tertuliano
-- [ ] **Escrever o relatório a partir do modelo do kit**  
+- [x] **Escrever o relatório a partir do modelo do kit**  
   Pronto quando: todas as seções estão preenchidas e as caixas de orientação foram apagadas.  
   Responsável: Heitor
-- [ ] **Escrever a seção sobre o uso de ferramentas de IA**  
+- [x] **Escrever a seção sobre o uso de ferramentas de IA**  
   Pronto quando: a seção diz quais ferramentas foram usadas e como o resultado foi conferido.  
-  Responsável: Heitor
-- [ ] **Compilar o relatório e gravar relatorio/relatorio.pdf no repositório**  
+  Responsável: Samiya
+- [x] **Compilar o relatório e gravar relatorio/relatorio.pdf no repositório**  
   Pronto quando: o PDF tem até 12 páginas, sem contar capa, sumário e referências.  
   Responsável: Heitor
-- [ ] **Preparar a apresentação de 15 minutos com demonstração**  
+- [x] **Preparar a apresentação de 15 minutos com demonstração**  
   Pronto quando: o grupo ensaiou e coube em 15 minutos.  
   Responsável: Kaio
-- [ ] **Garantir que todos os membros sabem explicar o código**  
+- [x] **Garantir que todos os membros sabem explicar o código**  
   Pronto quando: cada membro explicou para o grupo uma parte que não foi ele quem escreveu.  
   Responsável: Todos
-- [ ] **Rodar o conferidor de entrega**  
+- [x] **Rodar o conferidor de entrega**  
   Pronto quando: todos os itens aparecem com ✅.  
   Comando: `carreira-checar-entrega tutor_estudos --kit caminho/do/kit`  
-  Responsável: Kaio
-- [ ] **Enviar o último commit para o GitHub até 11/12**  
+  Responsável: Samiya
+- [x] **Enviar o último commit para o GitHub até 11/12**  
   Pronto quando: o último commit aparece no GitHub com a data correta.  
   Responsável: Kaio
 
 ## Sugestões recebidas na apresentação parcial
 
-- 
+- **Completar o preenchimento do `CHECKLIST.md`:** manter todos os itens atribuídos, acompanhados e marcados conforme a conclusão das entregas do grupo.
+- **Realizar testes de estresse nos casos de teste:** expandir a bateria experimental além das respostas padrão para estressar limites, segurança e guardrails (implementado nos 36 casos em `casos_teste/casos.json`, incluindo laço infinito com timeout em `C16`/`S05`, tentativas de acesso a sistema operacional, arquivos e rede em `S01`–`S04`, comando SQL destrutivo `DROP TABLE` em `S06`, função de teste sem asserção em `C13`, disponibilidade reduzida em `P04` e violações deliberadas de fidelidade e evidência em `G01`–`G03`).
