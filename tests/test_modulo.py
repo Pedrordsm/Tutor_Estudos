@@ -12,8 +12,9 @@ from tutor_estudos import cli
 from tutor_estudos.calculos import calcular_data_conclusao, calcular_desempenho, montar_plano, montar_progresso
 from tutor_estudos.fidelidade import verificar_plano, verificar_progresso
 from tutor_estudos.modelos import RascunhoPlano, RascunhoProgresso
-from tutor_estudos.sandbox import executar_python_isolado, executar_sql_memoria
-from tutor_estudos.servico import ErroFidelidade
+from agno.models.response import ModelResponse
+from tutor_estudos.sandbox import executar_codigo_python, executar_python_isolado, executar_sql_memoria
+from tutor_estudos.servico import ErroFidelidade, _extrair_tool_calls_embutidos
 from tutor_estudos.servidor import criar_agent_os
 
 from conftest import json_rascunho_plano, json_rascunho_progresso
@@ -280,3 +281,66 @@ def test_cli_entrada_incompleta(tmp_path, curriculo_ficticio):
     arq_cv = tmp_path / "curriculo.json"
     salvar(curriculo_ficticio, arq_cv)
     assert cli.main(["conversar", "--entrada", str(arq_cv)]) == 2
+
+
+def test_recupera_tool_call_vazado_em_markdown_no_ollama():
+    texto_vazado = (
+        "Ótimo! Vamos começar a aula de HTML com o Agente Professor.\n\n"
+        "### Delegação ao Agente Professor\n\n"
+        "```json\n"
+        '{"name": "delegate_task_to_member", "arguments": {"member_id": "tutor-professor", '
+        '"task": "Dê aulas teóricas e práticas de HTML."}}\n'
+        "```\n\n"
+        "Aguardo a aula de HTML com o Agente Professor."
+    )
+    limpo, chamadas = _extrair_tool_calls_embutidos(texto_vazado, {"delegate_task_to_member"})
+    assert len(chamadas) == 1
+    assert chamadas[0]["function"]["name"] == "delegate_task_to_member"
+    assert json.loads(chamadas[0]["function"]["arguments"])["member_id"] == "tutor-professor"
+    assert "delegate_task_to_member" not in (limpo or "")
+
+    # Não extrai objetos JSON que não correspondam a uma tool válida ativa
+    texto_codigo = 'Exemplo JSON:\n```json\n{"name": "Pedro", "arguments": {"idade": 22}}\n```'
+    mantido, vazias = _extrair_tool_calls_embutidos(texto_codigo, {"delegate_task_to_member"})
+    assert vazias == []
+    assert mantido == texto_codigo
+
+    # Guardrail quando o modelo tenta passar HTML para a sandbox Python
+    res_html = json.loads(executar_codigo_python("<!DOCTYPE html>\n<html><body><h1>Oi</h1></body></html>"))
+    assert res_html["passou"] is None and "HTML" in res_html["aviso"]
+
+
+def test_delegacao_injeta_mensagem_atual_do_aluno(fabrica):
+    # Coordenador delega sem copiar o código na task; o hook deve injetar <mensagem_atual_do_aluno> automaticamente!
+    chamada_delegacao = ModelResponse(
+        role="assistant",
+        tool_calls=[{
+            "id": "tc-1",
+            "type": "function",
+            "function": {
+                "name": "delegate_task_to_member",
+                "arguments": json.dumps({"member_id": "tutor-avaliador", "task": "Corrija o exercício do aluno."}),
+            },
+        }],
+    )
+    servico, modelo = fabrica("Veredito: Correto! A tabela usa <table>, <tr>, <th> e <td>.", "Sua tabela está ótima!")
+    # Injeta a ModelResponse com tool_call na 1ª chamada do coordenador
+    orig_invoke = modelo.invoke
+    respostas_especiais = [chamada_delegacao]
+
+    def invoke_com_tool(*args, **kwargs):
+        if respostas_especiais:
+            modelo.chamadas += 1
+            return respostas_especiais.pop(0)
+        return orig_invoke(*args, **kwargs)
+
+    modelo.invoke = invoke_com_tool
+    codigo_tabela = "<table><tr><th>Nome</th></tr><tr><td>Maria</td></tr></table>"
+    saida = servico.time.run(codigo_tabela, session_id="sessao-hook")
+    assert saida.tools and saida.tools[0].tool_name == "delegate_task_to_member"
+    # Confere na sessão salva que o membro recebeu o código exato da tabela em <mensagem_atual_do_aluno>
+    sessao = servico.time.get_session(session_id="sessao-hook")
+    runs_avaliador = [r for r in (sessao.runs or []) if getattr(r, "agent_id", None) == "tutor-avaliador"]
+    assert runs_avaliador
+    entrada_membro = str(runs_avaliador[0].input.input_content)
+    assert "<mensagem_atual_do_aluno>" in entrada_membro and codigo_tabela in entrada_membro

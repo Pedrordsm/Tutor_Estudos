@@ -164,7 +164,16 @@ def executar_sql_memoria(consulta: str, setup_sql: str) -> ResultadoSandbox:
 # ---------------------------------------------- tools expostas ao agente Agno
 
 def executar_codigo_python(codigo_formando: str, codigo_testes: str = "") -> str:
-    """Executa código Python de um exercício em ambiente isolado (sem rede, timeout de 5s) e retorna o resultado em JSON."""
+    """Executa SOMENTE código Python (.py) de um exercício em ambiente isolado (sem rede, timeout de 5s) e retorna o resultado em JSON. NUNCA use esta ferramenta para HTML, CSS, DAX, JSON ou respostas discursivas."""
+    trecho = codigo_formando.lstrip()
+    if trecho.startswith(("<!DOCTYPE", "<html", "<head", "<body", "<h1", "<p", "<div", "<!--")):
+        return json.dumps(
+            {
+                "passou": None,
+                "aviso": "Este código é HTML, não Python. Não execute HTML nesta ferramenta: avalie a estrutura e as tags HTML diretamente e entregue o feedback final ao aluno.",
+            },
+            ensure_ascii=False,
+        )
     res = executar_python_isolado(codigo_formando, codigo_testes)
     return json.dumps(asdict(res), ensure_ascii=False)
 

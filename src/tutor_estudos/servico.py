@@ -1,6 +1,7 @@
 """Lógica completa do Módulo 4: Time Agno (Planejador, Professor, Avaliador) e extração verificada."""
 
 import json
+import re
 import uuid
 from typing import Callable, Optional, TypeVar, Union
 
@@ -57,12 +58,207 @@ def _contexto(lacunas: Lacunas, curriculo: Curriculo) -> str:
     ])
 
 
+def _extrair_tool_calls_embutidos(
+    texto: Optional[str],
+    nomes_validos: set[str],
+) -> tuple[Optional[str], list[dict]]:
+    """Extrai chamadas de tool vazadas como JSON no texto (comum em modelos locais no Ollama).
+
+    Suporta todos os formatos que o `qwen2.5` / `llama` costumam emitir quando erram o delimitador nativo:
+    1. `{"name": "tool", "arguments": {...}}` ou `{"function": {"name": "tool", "arguments": {...}}}` (com ou sem ```json)
+    2. `tool_name {"arg1": ...}` ou `tool_name({"arg1": ...})` (nome da tool fora das chaves!)
+    """
+    if not texto or not nomes_validos or "{" not in texto:
+        return texto, []
+
+    decodificador = json.JSONDecoder()
+    chamadas: list[dict] = []
+    intervalos: list[tuple[int, int]] = []
+    pos = 0
+    n = len(texto)
+
+    # Regex para capturar prefixo `nome_da_tool` (opcionalmente com crases/parênteses/dois-pontos) logo antes de `{`
+    padrao_prefixo = re.compile(
+        r"(?:```(?:json)?\s*)?`?(" + "|".join(re.escape(nm) for nm in sorted(nomes_validos, key=len, reverse=True)) + r")`?[\s:(]*$"
+    )
+
+    while pos < n:
+        idx = texto.find("{", pos)
+        if idx == -1:
+            break
+        try:
+            obj, fim = decodificador.raw_decode(texto, idx)
+        except json.JSONDecodeError:
+            pos = idx + 1
+            continue
+
+        if isinstance(obj, dict):
+            ini_bloco, fim_bloco = idx, fim
+            nome: Optional[str] = None
+            args: object = None
+
+            # Formato 1: {"name": "...", "arguments": {...}} ou {"function": {...}}
+            fn = obj.get("function") if isinstance(obj.get("function"), dict) else obj
+            cand_nome = fn.get("name")
+            if isinstance(cand_nome, str) and cand_nome in nomes_validos:
+                cand_args = fn.get("arguments") if "arguments" in fn else fn.get("parameters")
+                if isinstance(cand_args, (dict, str)):
+                    nome, args = cand_nome, cand_args
+                else:
+                    # Caso {"name": "delegate_task_to_member", "member_id": "...", "task": "..."}
+                    resto = {k: v for k, v in fn.items() if k != "name"}
+                    if resto:
+                        nome, args = cand_nome, resto
+
+            # Formato 2: `delegate_task_to_member {"member_id": "...", "task": "..."}`
+            if nome is None:
+                m_pref = padrao_prefixo.search(texto[pos:idx])
+                if m_pref:
+                    nome = m_pref.group(1)
+                    ini_bloco = pos + m_pref.start()
+                    # Desembrulha se vier `delegate_task_to_member {"arguments": {...}}`
+                    args = obj.get("arguments") if isinstance(obj.get("arguments"), (dict, str)) and len(obj) == 1 else obj
+
+            if nome is not None and isinstance(args, (dict, str)):
+                args_str = args if isinstance(args, str) else json.dumps(args, ensure_ascii=False)
+                chamadas.append({
+                    "id": str(uuid.uuid4()),
+                    "type": "function",
+                    "function": {"name": nome, "arguments": args_str},
+                })
+                antes = texto[:ini_bloco].rstrip()
+                for cerca in ("```json", "```"):
+                    if antes.endswith(cerca):
+                        ini_bloco = len(antes) - len(cerca)
+                        break
+                depois = texto[fim_bloco:]
+                depois_strip = depois.lstrip()
+                if depois_strip.startswith(")"):
+                    consumido = len(depois) - len(depois_strip) + 1
+                    fim_bloco += consumido
+                    depois = texto[fim_bloco:]
+                    depois_strip = depois.lstrip()
+                if depois_strip.startswith("```"):
+                    consumido = len(depois) - len(depois_strip) + 3
+                    fim_bloco += consumido
+                intervalos.append((ini_bloco, fim_bloco))
+                pos = fim_bloco
+                continue
+        pos = idx + 1
+
+    if not chamadas:
+        return texto, []
+
+    partes: list[str] = []
+    cursor = 0
+    for ini_b, fim_b in intervalos:
+        partes.append(texto[cursor:ini_b])
+        cursor = fim_b
+    partes.append(texto[cursor:])
+    limpo = "".join(partes).strip()
+    return (limpo or None), chamadas
+
+
+def _nomes_tools(tools: Optional[list]) -> set[str]:
+    nomes: set[str] = set()
+    for t in tools or []:
+        if isinstance(t, dict):
+            fn = t.get("function")
+            nome = fn.get("name") if isinstance(fn, dict) else t.get("name")
+            if isinstance(nome, str):
+                nomes.add(nome)
+        elif hasattr(t, "name") and isinstance(t.name, str):
+            nomes.add(t.name)
+    return nomes
+
+
+def _registrar_mensagem_atual(run_input, run_context) -> None:
+    """Guarda a mensagem literal do formando no `run_context` para injetá-la nas delegações do turno."""
+    texto = getattr(run_input, "input_content", None)
+    if texto is not None and run_context is not None:
+        if run_context.metadata is None:
+            run_context.metadata = {}
+        run_context.metadata["_mensagem_atual_formando"] = str(texto)
+
+
+def _injetar_mensagem_atual_na_delegacao(name: str, func: Callable, args: dict, run_context=None):
+    """Garante que o membro delegado receba literalmente a mensagem/código enviado pelo formando neste turno.
+
+    Em modelos locais menores (como `qwen2.5:7b`), o coordenador frequentemente resume `task` como
+    'Corrigir o código enviado pelo aluno' sem copiar o código, fazendo o Avaliador não ver a submissão
+    (que ainda não entrou no `team_history_context` finalizado) ou confundir com exemplos anteriores.
+    Nota: no Agno 3.2, `execute_entrypoint` lê `self.arguments` in-place, portanto mutamos `args` diretamente.
+    """
+    if name == "delegate_task_to_member" and isinstance(args, dict) and run_context is not None:
+        meta = getattr(run_context, "metadata", None) or {}
+        msg_atual = (meta.get("_mensagem_atual_formando") or "").strip()
+        tarefa = str(args.get("task") or "")
+        if msg_atual and msg_atual not in tarefa:
+            args["task"] = (
+                f"{tarefa}\n\n"
+                f"<mensagem_atual_do_aluno>\n{msg_atual}\n</mensagem_atual_do_aluno>"
+            )
+    return func(**args)
+
+
 def _resolver_modelo(modelo: Union[Model, str]) -> Union[Model, str]:
-    """Para modelos locais Ollama, amplia `num_ctx` para não truncar conversas de múltiplas sessões."""
+    """Para modelos locais Ollama, amplia `num_ctx` e recupera tool calls vazadas em texto/markdown."""
     if isinstance(modelo, str) and modelo.startswith("ollama:"):
         from agno.models.ollama import Ollama
 
-        return Ollama(id=modelo.split(":", 1)[1], options={"num_ctx": 8192})
+        class OllamaResiliente(Ollama):
+            def _recuperar_em_resposta(self, resp, nomes: set[str]):
+                if not resp.tool_calls and resp.content:
+                    limpo, recuperadas = _extrair_tool_calls_embutidos(resp.content, nomes)
+                    if recuperadas:
+                        resp.content = limpo
+                        resp.tool_calls = recuperadas
+                # Quando há chamada de delegação ao membro, descarta qualquer texto que o coordenador
+                # tenha escrito antes/junto com a tool call (evita aula/plano duplicado e "Vou delegar...").
+                if resp.tool_calls:
+                    eh_delegacao = any(
+                        (tc.get("function") or {}).get("name") == "delegate_task_to_member"
+                        for tc in resp.tool_calls
+                        if isinstance(tc, dict)
+                    )
+                    if eh_delegacao:
+                        resp.content = None
+                    elif resp.content:
+                        limpo, _ = _extrair_tool_calls_embutidos(resp.content, nomes)
+                        resp.content = limpo
+                return resp
+
+            def invoke(self, *args, tools=None, **kwargs):
+                resp = super().invoke(*args, tools=tools, **kwargs)
+                return self._recuperar_em_resposta(resp, _nomes_tools(tools))
+
+            async def ainvoke(self, *args, tools=None, **kwargs):
+                resp = await super().ainvoke(*args, tools=tools, **kwargs)
+                return self._recuperar_em_resposta(resp, _nomes_tools(tools))
+
+            def invoke_stream(self, messages, assistant_message, *args, tools=None, **kwargs):
+                # Quando há tools ativas (ex.: coordenador do Team ou Avaliador), bufferiza a chamada
+                # do Ollama para impedir que blocos ```json {"name": ...}``` sejam transmitidos à UI
+                # antes da extração/execução da ferramenta.
+                if tools:
+                    yield self.invoke(messages=messages, assistant_message=assistant_message, tools=tools, **kwargs)
+                else:
+                    yield from super().invoke_stream(
+                        messages=messages, assistant_message=assistant_message, tools=tools, **kwargs
+                    )
+
+            async def ainvoke_stream(self, messages, assistant_message, *args, tools=None, **kwargs):
+                if tools:
+                    yield await self.ainvoke(
+                        messages=messages, assistant_message=assistant_message, tools=tools, **kwargs
+                    )
+                else:
+                    async for delta in super().ainvoke_stream(
+                        messages=messages, assistant_message=assistant_message, tools=tools, **kwargs
+                    ):
+                        yield delta
+
+        return OllamaResiliente(id=modelo.split(":", 1)[1], options={"num_ctx": 8192})
     return modelo
 
 
@@ -97,8 +293,8 @@ class ServicoTutor:
             name="Agente Planejador",
             role="Conduz o diagnóstico inicial, monta o plano de estudos priorizado com pré-requisitos e adapta o plano ao desempenho.",
             instructions=[
-                "F1 (Diagnóstico): comece perguntando a disponibilidade semanal em horas e faça perguntas rápidas para confirmar o nível atual nas lacunas.",
-                "F2 (Plano): crie tópicos apenas para habilidades listadas em `lacunas`, priorizando prioridade alta, respeitando pré-requisitos e definindo objetivos, atividades e carga horária realista.",
+                "F1 (Diagnóstico): quando o formando ainda NÃO respondeu às perguntas de diagnóstico, faça APENAS 3 a 5 perguntas rápidas de diagnóstico (e confirme a disponibilidade semanal se ainda não foi dita) e PARE para aguardar as respostas — NÃO monte o plano antes de o formando responder.",
+                "F2 (Plano): assim que o formando responder ao diagnóstico, monte o plano de estudos (se houver `lacunas` no estado da sessão, crie tópicos apenas para elas priorizando prioridade alta; se for sessão livre sem `lacunas`, monte sobre os temas pedidos pelo aluno), respeitando pré-requisitos, objetivos, atividades e carga horária realista, e pergunte se pode iniciar a Aula 1.",
                 "F5 (Adaptação): quando o formando tiver baixo desempenho (< 70%) em um tópico, proponha uma sessão extra de revisão e registre o ajuste; quando dominar rápido, permita avançar.",
                 "F6 (Projetos práticos): sugira projetos práticos que gerem evidências reais para o portfólio/currículo.",
             ] + REGRAS_GERAIS,
@@ -108,11 +304,12 @@ class ServicoTutor:
         self.professor = Agent(
             id=ID_AGENTE_PROFESSOR,
             name="Agente Professor",
-            role="Dá aulas didáticas em sessões sobre os tópicos do plano, com exemplos, analogias e trechos de código.",
+            role="Dá aulas didáticas completas em texto no chat sobre os tópicos do plano, com exemplos, analogias e trechos de código.",
             instructions=[
-                "F3 (Aulas em sessões): explique o tópico em linguagem adequada ao nível atual do formando (do currículo/lacunas), com exemplos concretos, analogias e trechos de código quando couber.",
+                "F3 (Aulas em sessões): ensine todo o conteúdo da aula DIRETAMENTE AQUI NO CHAT em texto/markdown, adaptado ao nível do formando, com exemplos concretos, analogias e trechos de código.",
+                "PROIBIDO inventar recursos externos inexistentes: NUNCA mencione videoaulas, links externos fictícios ('[Link da Videoaula]', '[Link da Leitura]'), envio de e-mail, screenshots ou imagens. Tudo deve poder ser lido e respondido por texto/código aqui mesmo na conversa.",
                 "F6 (Projetos práticos): relacione a explicação com situações reais de mercado e projetos de portfólio.",
-                "Mantenha as explicações organizadas e termine propondo avançar para um exercício prático com o Avaliador.",
+                "Ao final da aula, proponha 1 exercício prático curto (que possa ser respondido em texto ou código no chat) e PARE IMEDIATAMENTE para aguardar a resposta do aluno — NUNCA responda ao exercício pelo aluno.",
             ] + REGRAS_GERAIS,
             **comum,
         )
@@ -120,14 +317,19 @@ class ServicoTutor:
         self.avaliador = Agent(
             id=ID_AGENTE_AVALIADOR,
             name="Agente Avaliador",
-            role="Aplica exercícios (objetivos, discursivos e de código), executa código na sandbox isolada, corrige com feedback e registra evidências.",
+            role="Aplica exercícios (objetivos, discursivos e de código), executa código Python/SQL na sandbox isolada, corrige com feedback e registra evidências.",
             instructions=[
-                "F4 (Exercícios e correção): proponha exercícios variados (objetiva, discursiva ou codigo) alinhados ao tópico atual.",
-                "Para exercícios de código Python, use SEMPRE a tool `executar_codigo_python` com testes reais (asserts ou função testada) antes de dar o veredito.",
-                "Para exercícios de consulta SQL, use a tool `executar_sql_em_memoria` criando tabelas de teste em memória para validar a consulta.",
-                "F7 (Progresso com evidências): diga explicitamente se a resposta está correta ou incorreta, dê feedback construtivo e só indique habilidade adquirida quando houver evidência comprovada.",
+                "F4 (Exercícios e correção): avalie EXCLUSIVAMENTE o conteúdo dentro de `<mensagem_atual_do_aluno>` (quando o aluno estiver respondendo a um exercício) ou proponha um novo exercício em texto/código alinhado ao tópico atual (quando solicitado).",
+                "NUNCA invente que o aluno enviou outro código ou resposta diferente do que está literalmente em `<mensagem_atual_do_aluno>`.",
+                "REGRA ANTI-AUTO-RESPOSTA: se o aluno ainda não resolveu o exercício (por exemplo, disse apenas 'terminei', 'pronto' ou enviou resposta incompleta/incorreta), dê o feedback ou reapresente o enunciado em texto e PARE IMEDIATAMENTE para aguardar a tentativa dele. NUNCA simule a resposta do aluno na mesma mensagem, NUNCA entregue o gabarito resolvido como se o aluno tivesse feito e NUNCA aprove e avance para a próxima aula no mesmo turno de um erro.",
+                "PROIBIDO pedir screenshots, desenhos externos ou links: todo exercício deve ser respondido em texto ou código diretamente no chat.",
+                "Use `executar_codigo_python` SOMENTE quando o código em `<mensagem_atual_do_aluno>` for Python (`.py`).",
+                "Use `executar_sql_em_memoria` SOMENTE quando a resposta em `<mensagem_atual_do_aluno>` for uma consulta SQL (`SELECT`/`WITH`).",
+                "Para HTML, CSS, DAX ou respostas discursivas/objetivas, NUNCA chame `executar_codigo_python` nem `executar_sql_em_memoria`: faça a revisão técnica diretamente inspecionando as tags/sintaxe/conceitos.",
+                "F7 (Progresso com evidências): comece seu retorno com um veredito claro ('Veredito: Correto' ou 'Veredito: Incorreto'), dê feedback construtivo sobre o que o formando escreveu e só indique habilidade adquirida quando houver evidência comprovada.",
             ] + REGRAS_GERAIS,
             tools=[executar_codigo_python, executar_sql_em_memoria],
+            tool_call_limit=1,
             **comum,
         )
 
@@ -138,23 +340,28 @@ class ServicoTutor:
             name="Tutor de estudos",
             members=[self.planejador, self.professor, self.avaliador],
             db=db,
+            respond_directly=True,
             description=(
                 "Time de tutoria do Módulo 4 (Planejador, Professor e Avaliador) que transforma "
                 "as lacunas do formando em plano de estudos, aulas, exercícios corrigidos e registro de progresso."
             ),
             instructions=[
-                "Você coordena um time de 3 especialistas: Agente Planejador (diagnóstico, plano e adaptações), "
-                "Agente Professor (aulas e exemplos) e Agente Avaliador (exercícios e correção com sandbox).",
-                "Use as lacunas e o currículo salvos no estado da sessão (`session_state`).",
-                "Delegue cada pedido ao especialista adequado: diagnóstico/plano/replanejamento → Planejador; "
-                "explicação de conteúdo → Professor; proposição/correção de exercício → Avaliador.",
-                "Na retomada de sessão (F8), relembre brevemente onde o formando parou com base no histórico.",
+                "Você roteia cada mensagem do aluno diretamente para UM dos 3 especialistas usando `delegate_task_to_member` (a resposta do especialista vai direto para o aluno):",
+                "1. Primeiro contato, diagnóstico inicial, criação ou adaptação do plano de estudos → `tutor-planejador`.",
+                "2. Pedido para começar/continuar uma aula, aviso de que concluiu uma leitura/etapa teórica ('terminei', 'pronto', 'pode avançar') sem código/resposta de exercício, ou dúvida teórica → `tutor-professor`.",
+                "3. Pedido explícito de exercício ou envio efetivo de código/resposta de exercício para correção → `tutor-avaliador`.",
+                "Use as lacunas e o currículo salvos em `session_state` quando existirem; em sessão livre sem `session_state`, passe na `task` o tema, o nome e a disponibilidade informados pelo aluno.",
+                "NUNCA escreva texto próprio antes ou junto com `delegate_task_to_member`: apenas chame `delegate_task_to_member` imediatamente.",
+                "Na retomada de sessão (F8), delegue ao especialista adequado pedindo para relembrar brevemente onde o formando parou.",
             ] + REGRAS_GERAIS,
+            pre_hooks=[_registrar_mensagem_atual],
+            tool_hooks=[_injetar_mensagem_atual_na_delegacao],
             add_session_state_to_context=True,
             add_history_to_context=True,
             num_history_runs=15,
             add_team_history_to_members=True,
             share_member_interactions=True,
+            tool_call_limit=1,
             **comum,
         )
 
